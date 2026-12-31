@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Mystery Reward</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 40px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .claim-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 15px 22px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+    }
+
+    .claim-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(34, 197, 94, 0.5);
+    }
+
+    .claim-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Full-screen Rickroll Overlay */
+    #rickroll-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientBG 6s ease infinite;
+      overflow-y: auto;
+    }
+
+    #rickroll-screen.active {
+      display: flex;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .rick-title {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      margin-bottom: 10px;
+      animation: bounce 1.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+
+    .lyrics {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .video-wrap {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+      background: #000;
+      margin-bottom: 20px;
+    }
+
+    .video-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .yt-link {
+      background: #ff0000;
+      color: #fff;
+    }
+
+    .reset-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 101;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="landing">
+    <span class="badge">Exclusive Drop</span>
+    <h1>You Unlocked a Secret Mystery Reward!</h1>
+    <p>Click the button below to claim your prize before the link expires.</p>
+    <button class="claim-btn" id="claim-btn">Click Here to Claim Reward</button>
+  </main>
+
+  <section id="rickroll-screen" aria-hidden="true">
+    <h2 class="rick-title">GOTCHA! YOU GOT RICKROLLED!</h2>
+    <p class="lyrics">Never gonna give you up, never gonna let you down...</p>
+    <div class="video-wrap" id="video-wrap"></div>
+    <div class="actions">
+      <a class="action-btn yt-link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">
+        Watch on YouTube
+      </a>
+      <button class="action-btn reset-btn" id="reset-btn">Prank Someone Else</button>
+    </div>
+  </section>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const claimBtn = document.getElementById("claim-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const landing = document.getElementById("landing");
+    const rickScreen = document.getElementById("rickroll-screen");
+    const videoWrap = document.getElementById("video-wrap");
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    let confettiPieces = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      confettiPieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: `hsl(${Math.random() * 360}, 95%, 60%)`,
+        speed: Math.random() * 4 + 2,
+        drift: Math.random() * 2 - 1,
+        angle: Math.random() * Math.PI * 2,
+        spin: Math.random() * 0.15 - 0.075,
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of confettiPieces) {
+          p.y += p.speed;
+          p.x += p.drift;
+          p.angle += p.spin;
+          if (p.y > canvas.height) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        animationId = requestAnimationFrame(draw);
+      }
+
+      if (animationId) cancelAnimationFrame(animationId);
+      draw();
+    }
+
+    function stopConfetti() {
+      if (animationId) cancelAnimationFrame(animationId);
+      animationId = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    claimBtn.addEventListener("click", () => {
+      landing.style.display = "none";
+      rickScreen.classList.add("active");
+      rickScreen.setAttribute("aria-hidden", "false");
+      videoWrap.innerHTML =
+        '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0" ' +
+        'title="Mystery Reward" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      launchConfetti();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      stopConfetti();
+      videoWrap.innerHTML = "";
+      rickScreen.classList.remove("active");
+      rickScreen.setAttribute("aria-hidden", "true");
+      landing.style.display = "block";
+    });
+  </script>
+</body>
+</html>
